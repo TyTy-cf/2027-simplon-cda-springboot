@@ -1,16 +1,14 @@
-package fr.simplon.domedespuys.utils;
+package fr.simplon.domedespuys.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.beans.factory.annotation.Value;
+import fr.simplon.domedespuys.entity.User;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -19,20 +17,14 @@ public class JwtService {
 
     private final String secretKey;
 
-    public JwtService() {
-        try {
-            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA256");
-            SecretKey sk = keyGen.generateKey();
-            secretKey = Base64.getEncoder().encodeToString(sk.getEncoded());
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
+    public JwtService(@Value("${jwt.secret}") String secretKey) {
+        this.secretKey = secretKey;
     }
 
-    public String generateToken(String username) {
+    public String generateToken(User user) {
         return Jwts.builder()
                 .claims()
-                .subject(username)
+                .subject(String.valueOf(user.getId()))
                 .issuer("domedespuys")
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + 60 * 60 * 1000)) // Update the time limit
@@ -41,13 +33,13 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractUserName(String token) {
+    public String extractUserId(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public boolean validateToken(String token, UserDetails userDetails) {
-        final String userName = extractUserName(token);
-        return (userName.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    public boolean validateToken(String token, User user) {
+        final String userId = extractUserId(token);
+        return (userId.equals(String.valueOf(user.getId())) && !isTokenExpired(token));
     }
 
     private SecretKey getKey() {
@@ -76,4 +68,4 @@ public class JwtService {
         return claimResolver.apply(claims);
     }
 
-}
+}
