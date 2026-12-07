@@ -2,6 +2,7 @@ package fr.simplon.domedespuys.security;
 
 import fr.simplon.domedespuys.entity.User;
 import fr.simplon.domedespuys.service.interfaces.IUserService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,17 +37,24 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 && authorizedHeader.length() > 7
         ) {
             token = authorizedHeader.substring(7);
-            userId = jwtService.extractUserId(token);
-            User user = userService.getById(userId);
 
-            if (user != null && jwtService.validateToken(token, user)) {
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        user, null, user.getAuthorities()
-                );
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            try {
+                // Lève une JwtException si le token est expiré, mal signé ou mal formé
+                userId = jwtService.extractUserId(token);
+                User user = userService.getById(userId);
+
+                if (user != null && jwtService.validateToken(token, user)) {
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            user, null, user.getAuthorities()
+                    );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
+            } catch (JwtException | IllegalArgumentException e) {
+                // Token invalide : on ne connecte personne, la filterChain renverra un refus (401/403)
+                // au lieu de laisser remonter l'exception (erreur 500)
+                SecurityContextHolder.clearContext();
             }
-
         }
 
         filterChain.doFilter(request, response);

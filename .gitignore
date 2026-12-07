@@ -34,3 +34,6 @@ build/
 
 ### Docker ###
 .docker/
+
+### Windows (métadonnées de téléchargement) ###
+*:Zone.Identifier
