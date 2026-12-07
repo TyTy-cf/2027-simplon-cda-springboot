@@ -7,6 +7,7 @@ import fr.simplon.domedespuys.utils.Slugger;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ public class DataLoaderConfig implements CommandLineRunner {
     private ImageRepository imageRepository;
     private PurchaseRepository purchaseRepository;
     private PurchaseProductRepository purchaseProductRepository;
+    private BCryptPasswordEncoder passwordEncoder;
     private Slugger slugger;
 
     private final int NB_USERS = 200;
@@ -123,7 +125,15 @@ public class DataLoaderConfig implements CommandLineRunner {
                 user.setLastName(faker.name().lastName());
                 String email = faker.internet().emailAddress((user.getFirstName() + "." + user.getLastName()).toLowerCase());
                 user.setEmail(email);
-                user.setPassword(faker.internet().password(12, 20));
+                String role = "[\"ROLE_USER\"]";
+                if (i == 1) {
+                    role = "[\"ROLE_USER\", \"ROLE_ADMIN\"]";
+                    user.setFirstName("Admin");
+                    user.setLastName("Admin");
+                    user.setEmail("admin@domedespuys.fr");
+                }
+                user.setRoles(role);
+                user.setPassword(passwordEncoder.encode("123"));
                 if (hasProbability(2, 3)) {
                     user.setPhone(faker.phoneNumber().phoneNumber());
                 }
