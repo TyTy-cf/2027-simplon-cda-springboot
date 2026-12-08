@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -19,44 +20,26 @@ import java.io.IOException;
 @AllArgsConstructor
 public class JwtTokenFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
-    private final IUserService userService;
+    private final JwtService jwtTokenUtil;
+    private final IUserService userDetailsService;
 
     @Override
     protected void doFilterInternal(
-            HttpServletRequest request,
-            @NotNull HttpServletResponse response,
-            @NotNull FilterChain filterChain
-    ) throws ServletException, IOException {
-        String authorizedHeader = request.getHeader("Authorization");
-        String token;
-        String userId;
-
-        if (authorizedHeader != null
-                && authorizedHeader.startsWith("Bearer ")
-                && authorizedHeader.length() > 7
-        ) {
-            token = authorizedHeader.substring(7);
-
-            try {
-                // Lève une JwtException si le token est expiré, mal signé ou mal formé
-                userId = jwtService.extractUserId(token);
-                User user = userService.getById(userId);
-
-                if (user != null && jwtService.validateToken(token, user)) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            user, null, user.getAuthorities()
-                    );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
-            } catch (JwtException | IllegalArgumentException e) {
-                // Token invalide : on ne connecte personne, la filterChain renverra un refus (401/403)
-                // au lieu de laisser remonter l'exception (erreur 500)
-                SecurityContextHolder.clearContext();
+        HttpServletRequest request,
+        HttpServletResponse response,
+        FilterChain chain
+    ) throws ServletException, IOException
+    {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            if (jwtTokenUtil.validate(token)) {
+                String username = jwtTokenUtil.getUsername(token);
+                UserDetails user = userDetailsService.loadUserByUsername(username);
+                var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(auth);
             }
         }
-
-        filterChain.doFilter(request, response);
+        chain.doFilter(request, response);
     }
 }
