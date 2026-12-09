@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @Data
 @Entity
-public class Product {
+public class Product implements ISlugger {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -70,4 +70,8 @@ public class Product {
         return null;
     }
 
+    @Override
+    public String getFields() {
+        return brand.getLabel() + " " + label;
+    }
 }

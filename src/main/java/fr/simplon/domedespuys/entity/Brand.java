@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @Data
 @Entity
-public class Brand {
+public class Brand implements ISlugger {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,4 +37,8 @@ public class Brand {
     @JsonView(BrandView.Products.class)
     private List<Product> products = new ArrayList<>();
 
+    @Override
+    public String getFields() {
+        return label;
+    }
 }
