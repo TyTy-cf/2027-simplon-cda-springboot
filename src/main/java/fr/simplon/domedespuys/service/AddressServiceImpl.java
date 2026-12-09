@@ -7,6 +7,7 @@ import fr.simplon.domedespuys.repository.AddressRepository;
 import fr.simplon.domedespuys.service.interfaces.IAddressService;
 import fr.simplon.domedespuys.service.interfaces.IUserService;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,13 +21,15 @@ public class AddressServiceImpl implements IAddressService {
 
     @Override
     public Address create(AddressDTO dto) {
-        User user = userService.getById("1L");
+        Address address = null;
+        if (SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User user) {
+            System.out.println(user);
+            address = new Address();
+            dtoToObject(dto, address);
+            address.setUser(user);
 
-        Address address = new Address();
-        dtoToObject(dto, address);
-        address.setUser(user);
-
-        addressRepository.saveAndFlush(address);
+            addressRepository.saveAndFlush(address);
+        }
         return address;
     }
 
