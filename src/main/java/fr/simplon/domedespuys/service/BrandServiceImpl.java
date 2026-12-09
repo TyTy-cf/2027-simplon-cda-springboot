@@ -15,7 +15,6 @@ import java.util.List;
 public class BrandServiceImpl implements IBrandService {
 
     private BrandRepository brandRepository;
-    private Slugger slugger;
 
     @Override
     public List<Brand> getCollection() {
@@ -59,7 +58,6 @@ public class BrandServiceImpl implements IBrandService {
     private void dtoToObject(BrandDTO dto, Brand brand) {
         brand.setLabel(dto.label);
         brand.setLogo(dto.logo);
-        brand.setSlug(slugger.slugify(dto.label));
         brandRepository.saveAndFlush(brand);
     }
 

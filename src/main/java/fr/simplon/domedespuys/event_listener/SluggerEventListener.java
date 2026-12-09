@@ -7,6 +7,7 @@ import org.hibernate.event.spi.PreInsertEvent;
 import org.hibernate.event.spi.PreInsertEventListener;
 import org.hibernate.event.spi.PreUpdateEvent;
 import org.hibernate.event.spi.PreUpdateEventListener;
+import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -20,19 +21,30 @@ public class SluggerEventListener implements
 
     @Override
     public boolean onPreInsert(PreInsertEvent event) {
-        return handleSlug(event.getEntity());
+        handleSlug(event.getEntity(), event.getState(), event.getPersister());
+        return false;
     }
 
     @Override
     public boolean onPreUpdate(PreUpdateEvent event) {
-        return handleSlug(event.getEntity());
+        handleSlug(event.getEntity(), event.getState(), event.getPersister());
+        return false;
     }
 
-    private boolean handleSlug(Object object) {
+    private void handleSlug(Object object, Object[] state, EntityPersister persister) {
         if (object instanceof ISlugger entity) {
-            entity.setSlug(slugger.slugify(entity.getFields()));
+            String slug = slugger.slugify(entity.getFields());
+            entity.setSlug(slug);
+            String[] propertyNames = persister.getPropertyNames();
+            // INSERT INTO brand (label, logo, slug) => persister.getPropertyNames : les colonnes nécessaires pour l'INSERT
+            // VALUES (state[0], state[1], state[2]) => state : les valeurs des colonnes
+            for (int i = 0; i < propertyNames.length; i++) {
+                if ("slug".equals(propertyNames[i])) {
+                    state[i] = slug;
+                    break;
+                }
+            }
         }
-        return false;
     }
 
 }
