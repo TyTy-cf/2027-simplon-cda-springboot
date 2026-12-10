@@ -41,6 +41,7 @@ public class FileStorageService {
         if (file == null || file.isEmpty()) {
             throw new InvalidFileException("Le fichier est vide");
         }
+
         String extension = ALLOWED.get(file.getContentType());
         if (extension == null) {
             throw new InvalidFileException("Type non autorisé : " + file.getContentType());
@@ -55,12 +56,8 @@ public class FileStorageService {
         return filename;
     }
 
-    /**
-     * Supprime un fichier du dossier de stockage (ne fait rien s'il n'existe pas).
-     */
     public void delete(String filename) {
         Path file = root.resolve(filename).normalize();
-        // Sécurité : on refuse de sortir du dossier uploads ("../../application.properties")
         if (!file.startsWith(root)) {
             throw new InvalidFileException("Nom de fichier invalide : " + filename);
         }

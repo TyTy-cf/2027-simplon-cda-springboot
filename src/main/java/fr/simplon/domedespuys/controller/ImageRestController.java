@@ -1,13 +1,11 @@
 package fr.simplon.domedespuys.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import fr.simplon.domedespuys.dto.ImagePostDTO;
 import fr.simplon.domedespuys.entity.Image;
 import fr.simplon.domedespuys.entity.Product;
 import fr.simplon.domedespuys.service.interfaces.IImageService;
 import fr.simplon.domedespuys.service.interfaces.IProductService;
 import fr.simplon.domedespuys.view.ImageView;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

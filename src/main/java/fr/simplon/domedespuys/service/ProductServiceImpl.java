@@ -1,12 +1,9 @@
 package fr.simplon.domedespuys.service;
 
-import fr.simplon.domedespuys.dto.ImageDTO;
 import fr.simplon.domedespuys.dto.ProductDTO;
-import fr.simplon.domedespuys.entity.Image;
 import fr.simplon.domedespuys.entity.Product;
 import fr.simplon.domedespuys.repository.ProductRepository;
 import fr.simplon.domedespuys.service.interfaces.IBrandService;
-import fr.simplon.domedespuys.service.interfaces.IImageService;
 import fr.simplon.domedespuys.service.interfaces.IProductService;
 import fr.simplon.domedespuys.utils.Slugger;
 import lombok.AllArgsConstructor;
@@ -20,7 +17,6 @@ public class ProductServiceImpl implements IProductService {
 
     private ProductRepository productRepository;
     private IBrandService brandService;
-    private IImageService imageService;
     private Slugger slugger;
 
     @Override
@@ -38,12 +34,6 @@ public class ProductServiceImpl implements IProductService {
         product.setBrand(brandService.getById(dto.brandId));
         productRepository.saveAndFlush(product);
 
-        for(ImageDTO imageDTO : dto.images) {
-            Image image = imageService.create(imageDTO,  product);
-            product.addImage(image);
-        }
-
-        imageService.flush();
         return product;
     }
 
