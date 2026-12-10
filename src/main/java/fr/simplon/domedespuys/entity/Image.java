@@ -36,16 +36,12 @@ public class Image {
     @JoinColumn(nullable = false)
     private Product product;
 
-    /**
-     * URL "calculée" (pas de colonne en BDD) : on ne stocke que le nom du fichier dans "path".
-     * - fichier uploadé : "3f2c...e1.png" => "http://localhost:8090/uploads/3f2c...e1.png"
-     * - image externe (fixtures picsum) : l'URL est renvoyée telle quelle
-     */
     @JsonView(ImageView.Url.class)
     public String getUrl() {
         if (path == null || path.startsWith("http")) {
             return path;
         }
+
         return ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/uploads/{filename}")
                 .buildAndExpand(path)
