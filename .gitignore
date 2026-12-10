@@ -37,3 +37,6 @@ build/
 
 ### Windows (métadonnées de téléchargement) ###
 *:Zone.Identifier
+
+### Fichiers uploadés ###
+uploads/

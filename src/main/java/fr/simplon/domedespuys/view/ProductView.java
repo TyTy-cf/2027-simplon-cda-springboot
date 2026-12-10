@@ -18,6 +18,7 @@ public class ProductView {
             Price,
             MainImage,
             ImageView.Path,
+            ImageView.Url,
             Slug {}
     public interface ProductDetailView extends
             Id,
@@ -29,7 +30,9 @@ public class ProductView {
             BrandView.Label,
             BrandView.Slug,
             Images,
+            ImageView.Id,
             ImageView.Path,
+            ImageView.Url,
             ImageView.Extension,
             ImageView.IsDefault {}
 

@@ -50,6 +50,8 @@ public class SecurityConfig {
                     .requestMatchers("/swagger-ui/**","/v3/api-docs/**", "/error").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
+                    // Les images uploadées doivent être visibles sans token (balise <img>)
+                    .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .anyRequest().authenticated()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(
