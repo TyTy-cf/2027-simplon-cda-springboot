@@ -55,4 +55,20 @@ public class FileStorageService {
         return filename;
     }
 
+    /**
+     * Supprime un fichier du dossier de stockage (ne fait rien s'il n'existe pas).
+     */
+    public void delete(String filename) {
+        Path file = root.resolve(filename).normalize();
+        // Sécurité : on refuse de sortir du dossier uploads ("../../application.properties")
+        if (!file.startsWith(root)) {
+            throw new InvalidFileException("Nom de fichier invalide : " + filename);
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Impossible de supprimer le fichier", e);
+        }
+    }
+
 }

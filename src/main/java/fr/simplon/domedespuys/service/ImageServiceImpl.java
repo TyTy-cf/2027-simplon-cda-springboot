@@ -18,6 +18,9 @@ public class ImageServiceImpl implements IImageService {
 
     @Override
     public Image create(ImageDTO dto, Product product) {
+        if (dto.isDefault) {
+            unsetDefault(product);
+        }
         Image image = new Image();
         image.setProduct(product);
         image.setDefault(dto.isDefault);
@@ -29,17 +32,12 @@ public class ImageServiceImpl implements IImageService {
 
     @Override
     public Image upload(MultipartFile file, boolean isDefault, Product product) {
-        // 1. Le fichier part sur le disque, on récupère seulement son nom généré
         String filename = fileStorageService.store(file);
 
-        // 2. Une seule image par défaut par produit
         if (isDefault) {
-            for (Image other : product.getImages()) {
-                other.setDefault(false);
-            }
+            unsetDefault(product);
         }
 
-        // 3. En base, on ne stocke que le nom du fichier
         Image image = new Image();
         image.setProduct(product);
         image.setDefault(isDefault);
@@ -56,6 +54,23 @@ public class ImageServiceImpl implements IImageService {
 
     @Override
     public boolean delete(String id) {
-        return false;
+        Image image = imageRepository.findById(Long.parseLong(id)).orElse(null);
+        if (image == null) {
+            return false;
+        }
+        imageRepository.delete(image);
+        if (image.getPath() != null && !image.getPath().startsWith("http")) {
+            fileStorageService.delete(image.getPath());
+        }
+        return true;
+    }
+
+    private void unsetDefault(Product product) {
+        for (Image other : product.getImages()) {
+            if (other.isDefault()) {
+                other.setDefault(false);
+                imageRepository.save(other);
+            }
+        }
     }
 }

@@ -11,9 +11,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @AllArgsConstructor
@@ -41,17 +39,6 @@ public class ProductRestController {
     @JsonView(ProductView.ProductDetailView.class)
     public Product create(@Valid @RequestBody ProductDTO productDTO) {
         return productService.create(productDTO);
-    }
-
-    @PostMapping(path = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    @JsonView(ProductView.ProductDetailView.class)
-    public Product uploadImage(
-            @PathVariable String id,
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(defaultValue = "false") boolean isDefault
-    ) {
-        return productService.addImage(id, file, isDefault);
     }
 
 }

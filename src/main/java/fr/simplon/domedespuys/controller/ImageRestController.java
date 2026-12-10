@@ -1,14 +1,19 @@
 package fr.simplon.domedespuys.controller;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import fr.simplon.domedespuys.dto.ImageDTO;
+import fr.simplon.domedespuys.dto.ImagePostDTO;
 import fr.simplon.domedespuys.entity.Image;
 import fr.simplon.domedespuys.entity.Product;
 import fr.simplon.domedespuys.service.interfaces.IImageService;
+import fr.simplon.domedespuys.service.interfaces.IProductService;
 import fr.simplon.domedespuys.view.ImageView;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @AllArgsConstructor
@@ -16,16 +21,29 @@ import org.springframework.web.bind.annotation.*;
 public class ImageRestController {
 
     private IImageService imageService;
+    private IProductService productService;
 
-    @PostMapping
-    @JsonView(ImageView.class)
-    public Image createImage(@Valid @RequestBody ImageDTO imageDTO, @RequestBody Product product){
-        return imageService.create(imageDTO,product);
+    @PostMapping(path = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @JsonView(ImageView.ImageDetailView.class)
+    public Image uploadImage(
+            @RequestParam String productId,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(defaultValue = "false") boolean isDefault
+    ) {
+        Product product = productService.getById(productId);
+        if (product == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Produit introuvable");
+        }
+        return imageService.upload(file, isDefault, product);
     }
 
     @DeleteMapping("/{id}")
-    @JsonView(ImageView.class)
-    public boolean deleteImage(@PathVariable String id){
-        return imageService.delete(id);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteImage(@PathVariable String id) {
+        if (!imageService.delete(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image introuvable");
+        }
     }
+
 }
