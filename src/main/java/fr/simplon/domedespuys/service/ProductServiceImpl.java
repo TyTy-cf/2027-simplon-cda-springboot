@@ -10,6 +10,8 @@ import fr.simplon.domedespuys.service.interfaces.IImageService;
 import fr.simplon.domedespuys.service.interfaces.IProductService;
 import fr.simplon.domedespuys.utils.Slugger;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,8 +27,8 @@ public class ProductServiceImpl implements IProductService {
     private Slugger slugger;
 
     @Override
-    public List<Product> getCollection() {
-        return productRepository.findAll();
+    public Page<Product> getCollection(Pageable pageable) {
+        return productRepository.findAll(pageable);
     }
 
     @Override

@@ -1,9 +1,10 @@
 package fr.simplon.domedespuys.service.interfaces.dao;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ICollection<T> {
 
-    List<T> getCollection();
+    Page<T> getCollection(Pageable pageable);
 
 }
