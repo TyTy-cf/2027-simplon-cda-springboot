@@ -93,3 +93,17 @@ Les objets ayant un attribut `slug` devront implémenter cette interface !
 
 Cf : cours !
 
+
+## 4. Mettre en place la Pagination
+
+
+### 4.1 Passer les repository en Page au lieu de List
+
+
+- Il faudra penser à adapter les Services (et les interfaces liées) pour qu'elles renvoient un objet `Page`
+
+
+### 4.2 Gérer les JsonView dans les Controllers
+
+
+- Faire un objet `PageResponse` qui permet de corriger les soucis de JsonView

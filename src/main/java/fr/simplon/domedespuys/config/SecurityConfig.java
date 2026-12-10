@@ -52,7 +52,8 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
                     // Les images uploadées doivent être visibles sans token (balise <img>)
                     .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
-                        .anyRequest().authenticated()
+                    .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                    .anyRequest().authenticated()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
