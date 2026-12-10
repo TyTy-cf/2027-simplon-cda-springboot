@@ -50,7 +50,8 @@ public class SecurityConfig {
                     .requestMatchers("/swagger-ui/**","/v3/api-docs/**", "/error").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
-                        .anyRequest().authenticated()
+                    .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                    .anyRequest().authenticated()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
